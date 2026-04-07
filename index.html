@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>席替えアプリ — 小学校向け</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&display=swap');
+
+  :root {
+    --primary: #4A6CF7;
+    --primary-dark: #3451d1;
+    --primary-light: #eef0fe;
+    --success: #22c55e;
+    --success-light: #dcfce7;
+    --warning: #f59e0b;
+    --warning-light: #fef3c7;
+    --danger: #ef4444;
+    --danger-light: #fee2e2;
+    --gray-50: #f8fafc;
+    --gray-100: #f1f5f9;
+    --gray-200: #e2e8f0;
+    --gray-300: #cbd5e1;
+    --gray-400: #94a3b8;
+    --gray-500: #64748b;
+    --gray-600: #475569;
+    --gray-700: #334155;
+    --gray-800: #1e293b;
+    --gray-900: #0f172a;
+    --eye-A-bg: #dcfce7; --eye-A-text: #15803d; --eye-A-border: #86efac;
+    --eye-B-bg: #dbeafe; --eye-B-text: #1d4ed8; --eye-B-border: #93c5fd;
+    --eye-C-bg: #fef3c7; --eye-C-text: #b45309; --eye-C-border: #fcd34d;
+    --eye-D-bg: #fee2e2; --eye-D-text: #b91c1c; --eye-D-border: #fca5a5;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.06), 0 1px 3px rgba(0,0,0,.08);
+    --shadow-md: 0 4px 6px -1px rgba(0,0,0,.08), 0 2px 4px -1px rgba(0,0,0,.05);
+    --shadow-lg: 0 10px 15px -3px rgba(0,0,0,.08), 0 4px 6px -2px rgba(0,0,0,.04);
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--gray-50);
+    color: var(--gray-800);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    background: white;
+    border-bottom: 1px solid var(--gray-200);
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: var(--shadow-sm);
+  }
+  .header-logo {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 700; font-size: 17px; color: var(--gray-900);
+  }
+  .header-logo svg { color: var(--primary); }
+  .header-sub { font-size: 12px; color: var(--gray-400); font-weight: 400; }
+
+  /* ===== LAYOUT ===== */
+  .layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 0;
+    min-height: calc(100vh - 56px);
+  }
+
+  /* ===== SIDEBAR ===== */
+  .sidebar {
+    background: white;
+    border-right: 1px solid var(--gray-200);
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .nav-btn {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px;
+    border: none; background: none; cursor: pointer;
+    border-radius: var(--radius-md);
+    font-family: inherit; font-size: 14px; font-weight: 500;
+    color: var(--gray-600);
+    width: 100%; text-align: left;
+    transition: all .15s;
+  }
+  .nav-btn:hover { background: var(--gray-100); color: var(--gray-800); }
+  .nav-btn.active { background: var(--primary-light); color: var(--primary); }
+  .nav-btn svg { flex-shrink: 0; }
+  .sidebar-section { font-size: 11px; font-weight: 700; color: var(--gray-400); letter-spacing: .08em; text-transform: uppercase; padding: 12px 12px 4px; }
+
+  /* ===== MAIN ===== */
+  .main { padding: 24px; overflow-y: auto; }
+  .page { display: none; }
+  .page.active { display: block; }
+  .page-title { font-size: 20px; font-weight: 700; color: var(--gray-900); margin-bottom: 4px; }
+  .page-desc { font-size: 13px; color: var(--gray-500); margin-bottom: 20px; }
+
+  /* ===== CARD ===== */
+  .card {
+    background: white;
+    border: 1px solid var(--gray-200);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 16px;
+  }
+  .card-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 16px;
+  }
+  .card-title { font-size: 15px; font-weight: 700; color: var(--gray-800); }
+  .card-sub { font-size: 12px; color: var(--gray-500); margin-top: 2px; }
+
+  /* ===== FORM ===== */
+  .form-grid { display: grid; gap: 12px; }
+  .form-grid-2 { grid-template-columns: 1fr 1fr; }
+  .form-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-label { font-size: 12px; font-weight: 600; color: var(--gray-600); }
+  .form-input, .form-select {
+    height: 38px; padding: 0 12px;
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    font-family: inherit; font-size: 14px; color: var(--gray-800);
+    background: white;
+    transition: border-color .15s, box-shadow .15s;
+    width: 100%;
+  }
+  .form-input:focus, .form-select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(74,108,247,.12);
+  }
+  .form-input::placeholder { color: var(--gray-400); }
+  .form-hint { font-size: 11px; color: var(--gray-400); }
+
+  /* ===== AUTOCOMPLETE ===== */
+  .input-wrap { position: relative; }
+  .suggest-dropdown {
+    position: absolute; top: calc(100% + 4px); left: 0; right: 0;
+    background: white;
+    border: 1.5px solid var(--gray-200);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    z-index: 200;
+    overflow: hidden;
+    display: none;
+    max-height: 200px;
+    overflow-y: auto;
+  }
+  .suggest-dropdown.open { display: block; }
+  .suggest-item {
+    padding: 9px 12px; cursor: pointer;
+    font-size: 13px; color: var(--gray-700);
+    border-bottom: 1px solid var(--gray-100);
+    display: flex; align-items: center; gap: 8px;
+    transition: background .1s;
+  }
+  .suggest-item:last-child { border-bottom: none; }
+  .suggest-item:hover, .suggest-item.active { background: var(--primary-light); color: var(--primary); }
+  .suggest-num { font-size: 11px; color: var(--gray-400); min-width: 28px; }
+  .suggest-eye { font-size: 11px; padding: 1px 6px; border-radius: 10px; margin-left: auto; }
+
+  /* ===== BUTTONS ===== */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 0 16px; height: 38px;
+    border-radius: var(--radius-sm);
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    cursor: pointer; border: none; transition: all .15s;
+    white-space: nowrap;
+  }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-secondary { background: white; color: var(--gray-700); border: 1.5px solid var(--gray-200); }
+  .btn-secondary:hover { background: var(--gray-100); }
+  .btn-danger { background: var(--danger); color: white; }
+  .btn-danger:hover { background: #dc2626; }
+  .btn-success { background: var(--success); color: white; }
+  .btn-success:hover { background: #16a34a; }
+  .btn-sm { height: 30px; padding: 0 10px; font-size: 12px; }
+  .btn-lg { height: 44px; padding: 0 24px; font-size: 15px; }
+  .btn-full { width: 100%; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+  /* ===== BADGE ===== */
+  .badge {
+    display: inline-flex; align-items: center;
+    padding: 2px 8px; border-radius: 20px;
+    font-size: 11px; font-weight: 600;
+  }
+  .badge-A { background: var(--eye-A-bg); color: var(--eye-A-text); }
+  .badge-B { background: var(--eye-B-bg); color: var(--eye-B-text); }
+  .badge-C { background: var(--eye-C-bg); color: var(--eye-C-text); }
+  .badge-D { background: var(--eye-D-bg); color: var(--eye-D-text); }
+
+  /* ===== TABLE ===== */
+  .data-table { width: 100%; border-collapse: collapse; }
+  .data-table th {
+    font-size: 11px; font-weight: 700; color: var(--gray-500);
+    text-transform: uppercase; letter-spacing: .05em;
+    padding: 8px 12px; text-align: left;
+    border-bottom: 1px solid var(--gray-200);
+    background: var(--gray-50);
+  }
+  .data-table td { padding: 10px 12px; border-bottom: 1px solid var(--gray-100); font-size: 13px; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: var(--gray-50); }
+  .table-wrap { overflow: auto; border-radius: var(--radius-md); border: 1px solid var(--gray-200); }
+
+  /* ===== SEAT GRID ===== */
+  .classroom-wrap { overflow-x: auto; }
+  .blackboard {
+    background: linear-gradient(135deg, #2d5a27, #1e3d1a);
+    color: #c8e6c0; text-align: center;
+    padding: 10px 24px; border-radius: var(--radius-sm);
+    font-size: 13px; letter-spacing: 4px; font-weight: 500;
+    margin-bottom: 20px; box-shadow: var(--shadow-sm);
+  }
+  .seat-grid-outer { display: inline-flex; flex-direction: column; gap: 8px; }
+  .seat-row { display: flex; gap: 8px; align-items: center; }
+  .seat-row-label {
+    width: 28px; font-size: 11px; color: var(--gray-400);
+    text-align: right; flex-shrink: 0; padding-right: 4px;
+  }
+  .seat {
+    width: 68px; height: 62px;
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer; background: white;
+    font-size: 10px; text-align: center;
+    transition: all .15s; position: relative;
+    gap: 2px;
+    user-select: none;
+  }
+  .seat:hover { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(74,108,247,.12); transform: translateY(-1px); }
+  .seat.empty { background: var(--gray-50); border-style: dashed; }
+  .seat.empty:hover { border-color: var(--primary); background: var(--primary-light); }
+  .seat.occupied { border-width: 2px; }
+  .seat.violation { border-color: var(--danger) !important; box-shadow: 0 0 0 3px rgba(239,68,68,.15); }
+  .seat-num-label { font-size: 9px; font-weight: 600; opacity: .7; }
+  .seat-name-label { font-size: 11px; font-weight: 700; line-height: 1.2; }
+  .seat-eye-label { font-size: 9px; font-weight: 600; padding: 1px 4px; border-radius: 3px; }
+  .seat-plus { font-size: 20px; opacity: .2; color: var(--gray-500); }
+
+  /* Eye colors for seats */
+  .seat-eye-A { background: var(--eye-A-bg); color: var(--eye-A-text); border-color: var(--eye-A-border); }
+  .seat-eye-B { background: var(--eye-B-bg); color: var(--eye-B-text); border-color: var(--eye-B-border); }
+  .seat-eye-C { background: var(--eye-C-bg); color: var(--eye-C-text); border-color: var(--eye-C-border); }
+  .seat-eye-D { background: var(--eye-D-bg); color: var(--eye-D-text); border-color: var(--eye-D-border); }
+
+  /* ===== LEGEND ===== */
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--gray-600); }
+  .legend-dot { width: 12px; height: 12px; border-radius: 3px; border: 2px solid; flex-shrink: 0; }
+
+  /* ===== ALERT ===== */
+  .alert {
+    padding: 12px 16px; border-radius: var(--radius-md);
+    font-size: 13px; display: flex; align-items: flex-start; gap: 10px;
+    margin-bottom: 12px;
+  }
+  .alert-icon { flex-shrink: 0; margin-top: 1px; }
+  .alert-success { background: var(--success-light); color: #15803d; }
+  .alert-warning { background: var(--warning-light); color: #92400e; }
+  .alert-danger { background: var(--danger-light); color: #991b1b; }
+  .alert-info { background: var(--primary-light); color: var(--primary-dark); }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(15,23,42,.5);
+    display: none; align-items: center; justify-content: center;
+    z-index: 1000; padding: 24px;
+    backdrop-filter: blur(2px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal-box {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    min-width: 320px; max-width: 400px; width: 100%;
+    box-shadow: var(--shadow-lg);
+    animation: modalIn .2s ease;
+  }
+  @keyframes modalIn { from { opacity:0; transform: scale(.96) translateY(8px); } to { opacity:1; transform: none; } }
+  .modal-title { font-size: 16px; font-weight: 700; color: var(--gray-900); margin-bottom: 16px; }
+  .modal-footer { display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px; }
+
+  /* ===== MISC ===== */
+  .flex { display: flex; }
+  .flex-wrap { flex-wrap: wrap; }
+  .gap-8 { gap: 8px; }
+  .gap-12 { gap: 12px; }
+  .items-center { align-items: center; }
+  .justify-between { justify-content: space-between; }
+  .text-muted { color: var(--gray-500); }
+  .text-sm { font-size: 12px; }
+  .mt-8 { margin-top: 8px; }
+  .mt-12 { margin-top: 12px; }
+  .mt-16 { margin-top: 16px; }
+  .mb-8 { margin-bottom: 8px; }
+  .sep-divider { height: 1px; background: var(--gray-100); margin: 12px 0; }
+  .empty-state { text-align: center; padding: 32px 16px; color: var(--gray-400); }
+  .empty-state svg { margin-bottom: 8px; opacity: .4; }
+  .empty-state p { font-size: 13px; }
+  .stat-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 16px; }
+  .stat-card { background: var(--gray-50); border-radius: var(--radius-md); padding: 12px; text-align: center; }
+  .stat-val { font-size: 22px; font-weight: 700; color: var(--gray-900); }
+  .stat-lbl { font-size: 11px; color: var(--gray-500); margin-top: 2px; }
+  .scroll-area { max-height: 260px; overflow-y: auto; }
+  .sep-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 10px; border-radius: var(--radius-sm);
+    background: var(--gray-50); border: 1px solid var(--gray-200);
+    font-size: 12px; margin: 4px;
+  }
+  .sep-tag button { background: none; border: none; cursor: pointer; color: var(--gray-400); padding: 0; line-height: 1; font-size: 14px; }
+  .sep-tag button:hover { color: var(--danger); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="header-logo">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+      <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+      <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+      <rect x="14" y="14" width="7" height="7" rx="1.5"/>
+    </svg>
+    席替えアプリ
+    <span class="header-sub">小学校向け 教育支援ツール</span>
+  </div>
+</header>
+
+<!-- LAYOUT -->
+<div class="layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">メニュー</div>
+    <button class="nav-btn active" onclick="showPage('seat', this)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      座席表
+    </button>
+    <button class="nav-btn" onclick="showPage('students', this)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      生徒管理
+    </button>
+    <button class="nav-btn" onclick="showPage('constraints', this)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      条件設定
+    </button>
+    <button class="nav-btn" onclick="showPage('auto', this)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      自動配置
+    </button>
+    <div class="sidebar-section" style="margin-top:8px">教室設定</div>
+    <div style="padding: 8px 12px;">
+      <div class="form-group mb-8">
+        <label class="form-label">列数（横）</label>
+        <input type="number" class="form-input" id="cfg-cols" value="6" min="2" max="12" onchange="onLayoutChange()">
+      </div>
+      <div class="form-group">
+        <label class="form-label">行数（縦）</label>
+        <input type="number" class="form-input" id="cfg-rows" value="6" min="2" max="12" onchange="onLayoutChange()">
+      </div>
+      <div class="sep-divider"></div>
+      <div class="text-sm text-muted" id="layout-info">36席 / 0人登録</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- 座席表 -->
+    <div class="page active" id="page-seat">
+      <div class="flex items-center justify-between mb-8" style="margin-bottom:16px">
+        <div>
+          <h1 class="page-title">座席表</h1>
+          <p class="page-desc">席をクリックして生徒を手動で割り当てられます。</p>
+        </div>
+        <div class="flex gap-8">
+          <button class="btn btn-secondary btn-sm" onclick="clearAllSeats()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 6h18M19 6l-1 14H6L5 6M10 11v6M14 11v6M8 6V4h8v2"/></svg>
+            クリア
+          </button>
+          <button class="btn btn-primary btn-sm" onclick="showPage('auto', document.querySelectorAll('.nav-btn')[3])">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            自動配置へ
+          </button>
+        </div>
+      </div>
+      <div class="card">
+        <div id="violation-alerts"></div>
+        <div class="classroom-wrap">
+          <div class="blackboard">⬛ 黒 板 ⬛</div>
+          <div class="seat-grid-outer" id="seat-grid"></div>
+        </div>
+        <div class="legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--eye-A-bg);border-color:var(--eye-A-border)"></div>視力A（良好）</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--eye-B-bg);border-color:var(--eye-B-border)"></div>視力B</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--eye-C-bg);border-color:var(--eye-C-border)"></div>視力C</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--eye-D-bg);border-color:var(--eye-D-border)"></div>視力D（要配慮）</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--danger-light);border-color:var(--danger)"></div>離席条件違反</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 生徒管理 -->
+    <div class="page" id="page-students">
+      <h1 class="page-title">生徒管理</h1>
+      <p class="page-desc">出席番号・名前・視力を登録します。出席番号を入力すると候補が表示されます。</p>
+
+      <div class="card">
+        <div class="card-header">
+          <div><div class="card-title">生徒の追加・編集</div></div>
+          <button class="btn btn-secondary btn-sm" onclick="bulkAdd()">サンプルデータを登録</button>
+        </div>
+        <div class="form-grid form-grid-3" style="align-items:end; gap:12px;">
+          <div class="form-group">
+            <label class="form-label">出席番号</label>
+            <div class="input-wrap">
+              <input type="number" class="form-input" id="inp-num" placeholder="例: 1" min="1" autocomplete="off">
+              <div class="suggest-dropdown" id="sug-num"></div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">名前</label>
+            <div class="input-wrap">
+              <input type="text" class="form-input" id="inp-name" placeholder="例: 田中 太郎" autocomplete="off">
+              <div class="suggest-dropdown" id="sug-name"></div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">視力</label>
+            <select class="form-select" id="inp-eye">
+              <option value="A">A（1.0以上 / 良好）</option>
+              <option value="B">B（0.7〜0.9）</option>
+              <option value="C">C（0.3〜0.6）</option>
+              <option value="D">D（0.3未満 / 要配慮）</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex gap-8 mt-12">
+          <button class="btn btn-primary" onclick="addStudent()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+            追加 / 更新
+          </button>
+          <button class="btn btn-secondary" onclick="clearForm()">クリア</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">登録済み生徒一覧</div>
+          <div class="text-sm text-muted" id="student-count">0人</div>
+        </div>
+        <div id="student-table-wrap"></div>
+      </div>
+    </div>
+
+    <!-- 条件設定 -->
+    <div class="page" id="page-constraints">
+      <h1 class="page-title">条件設定</h1>
+      <p class="page-desc">話しやすいペアを離して座らせる条件を設定します。</p>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:12px">離席ペアの追加</div>
+        <div class="form-grid form-grid-3" style="align-items:end">
+          <div class="form-group">
+            <label class="form-label">生徒 A</label>
+            <select class="form-select" id="sep-a"><option value="">生徒を選択</option></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">生徒 B</label>
+            <select class="form-select" id="sep-b"><option value="">生徒を選択</option></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">最低距離（席）</label>
+            <input type="number" class="form-input" id="sep-dist" value="3" min="1" max="15">
+          </div>
+        </div>
+        <button class="btn btn-danger mt-12" onclick="addSep()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" y1="8" x2="23" y2="14"/><line x1="23" y1="8" x2="17" y2="14"/></svg>
+          離席ペアを追加
+        </button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">設定済みの離席ペア</div>
+          <div class="text-sm text-muted" id="sep-count">0件</div>
+        </div>
+        <div id="sep-list-wrap"></div>
+      </div>
+    </div>
+
+    <!-- 自動配置 -->
+    <div class="page" id="page-auto">
+      <h1 class="page-title">自動配置</h1>
+      <p class="page-desc">設定した条件をもとに、最適な座席を自動で決定します。</p>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:16px">配置オプション</div>
+        <div class="form-grid form-grid-2">
+          <div class="form-group">
+            <label class="form-label">視力配慮</label>
+            <select class="form-select" id="opt-eye">
+              <option value="1">有効（視力C/Dを前列に配置）</option>
+              <option value="0">無効</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">離席ペア考慮</label>
+            <select class="form-select" id="opt-sep">
+              <option value="1">有効（設定した距離を確保）</option>
+              <option value="0">無効</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">試行回数</label>
+            <select class="form-select" id="opt-trials">
+              <option value="200">200回（高速）</option>
+              <option value="500" selected>500回（標準）</option>
+              <option value="1000">1000回（高精度）</option>
+              <option value="2000">2000回（最高精度）</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">既存の配置</label>
+            <select class="form-select" id="opt-mode">
+              <option value="all">全員を再配置</option>
+              <option value="unassigned">未配置の生徒のみ</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-success btn-lg btn-full mt-16" onclick="autoArrange()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          自動配置を実行
+        </button>
+      </div>
+
+      <div id="auto-result"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- SEAT MODAL -->
+<div class="modal-overlay" id="seat-modal" onclick="onModalBgClick(event)">
+  <div class="modal-box">
+    <div class="modal-title" id="modal-title">席の割り当て</div>
+    <div class="form-group">
+      <label class="form-label">この席に座る生徒</label>
+      <select class="form-select" id="modal-select"></select>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal()">キャンセル</button>
+      <button class="btn btn-primary" onclick="assignSeat()">決定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== STATE =====
+let S = {
+  rows: 6, cols: 6,
+  students: [],   // {id, num, name, eye}
+  seats: [],      // length = rows*cols, each null or student.id
+  separations: [] // [idA, idB, minDist]
+};
+let selectedSeatIdx = -1;
+let numSuggestActive = -1;
+let nameSuggestActive = -1;
+
+function initSeats() {
+  S.seats = Array(S.rows * S.cols).fill(null);
+}
+function persist() {
+  try { localStorage.setItem('seatapp_v3', JSON.stringify(S)); } catch(e){}
+}
+function restore() {
+  try {
+    const d = localStorage.getItem('seatapp_v3');
+    if (d) {
+      S = JSON.parse(d);
+      if (!S.seats || S.seats.length !== S.rows * S.cols) initSeats();
+    } else initSeats();
+  } catch(e) { initSeats(); }
+}
+
+// ===== NAVIGATION =====
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (name === 'seat') renderGrid();
+  if (name === 'students') { renderStudentTable(); updateLayoutInfo(); }
+  if (name === 'constraints') { renderSepList(); populateSepSelects(); }
+}
+
+// ===== LAYOUT =====
+function onLayoutChange() {
+  const r = Math.max(2, Math.min(12, parseInt(document.getElementById('cfg-rows').value) || 6));
+  const c = Math.max(2, Math.min(12, parseInt(document.getElementById('cfg-cols').value) || 6));
+  const prev = [...S.seats];
+  S.rows = r; S.cols = c;
+  S.seats = Array(r * c).fill(null);
+  for (let i = 0; i < Math.min(prev.length, S.seats.length); i++) S.seats[i] = prev[i];
+  updateLayoutInfo();
+  persist();
+  renderGrid();
+}
+function updateLayoutInfo() {
+  document.getElementById('layout-info').textContent = `${S.rows * S.cols}席 / ${S.students.length}人登録`;
+}
+
+// ===== AUTOCOMPLETE =====
+function setupAutocomplete() {
+  const numInp = document.getElementById('inp-num');
+  const nameInp = document.getElementById('inp-name');
+  const numBox = document.getElementById('sug-num');
+  const nameBox = document.getElementById('sug-name');
+
+  numInp.addEventListener('input', () => {
+    numSuggestActive = -1;
+    const val = numInp.value.trim();
+    if (!val) { numBox.classList.remove('open'); return; }
+    // exact match → fill name/eye
+    const exact = S.students.find(s => String(s.num) === val);
+    if (exact) {
+      nameInp.value = exact.name;
+      document.getElementById('inp-eye').value = exact.eye;
+      numBox.classList.remove('open');
+      return;
+    }
+    const matches = S.students.filter(s => String(s.num).startsWith(val));
+    if (!matches.length) { numBox.classList.remove('open'); return; }
+    numBox.innerHTML = matches.map(s =>
+      `<div class="suggest-item" data-id="${s.id}">
+        <span class="suggest-num">${s.num}</span>
+        <span>${s.name}</span>
+        <span class="suggest-eye badge-${s.eye}" style="background:var(--eye-${s.eye}-bg);color:var(--eye-${s.eye}-text)">視力${s.eye}</span>
+      </div>`
+    ).join('');
+    numBox.classList.add('open');
+    numBox.querySelectorAll('.suggest-item').forEach(el => {
+      el.addEventListener('mousedown', e => {
+        e.preventDefault();
+        pickStudent(parseInt(el.dataset.id));
+        numBox.classList.remove('open');
+      });
+    });
+  });
+
+  numInp.addEventListener('keydown', e => {
+    if (!numBox.classList.contains('open')) return;
+    const items = numBox.querySelectorAll('.suggest-item');
+    if (e.key === 'ArrowDown') { e.preventDefault(); numSuggestActive = Math.min(numSuggestActive + 1, items.length - 1); highlightItems(items, numSuggestActive); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); numSuggestActive = Math.max(numSuggestActive - 1, 0); highlightItems(items, numSuggestActive); }
+    else if (e.key === 'Enter' && numSuggestActive >= 0) { e.preventDefault(); items[numSuggestActive].dispatchEvent(new MouseEvent('mousedown')); }
+    else if (e.key === 'Escape') numBox.classList.remove('open');
+  });
+
+  nameInp.addEventListener('input', () => {
+    nameSuggestActive = -1;
+    const val = nameInp.value.trim().replace(/\s/g, '');
+    if (val.length < 1) { nameBox.classList.remove('open'); return; }
+    const matches = S.students.filter(s => s.name.replace(/\s/g, '').includes(val));
+    if (!matches.length) { nameBox.classList.remove('open'); return; }
+    nameBox.innerHTML = matches.map(s =>
+      `<div class="suggest-item" data-id="${s.id}">
+        <span class="suggest-num">${s.num}</span>
+        <span>${s.name}</span>
+        <span class="suggest-eye" style="background:var(--eye-${s.eye}-bg);color:var(--eye-${s.eye}-text)">視力${s.eye}</span>
+      </div>`
+    ).join('');
+    nameBox.classList.add('open');
+    nameBox.querySelectorAll('.suggest-item').forEach(el => {
+      el.addEventListener('mousedown', e => {
+        e.preventDefault();
+        pickStudent(parseInt(el.dataset.id));
+        nameBox.classList.remove('open');
+      });
+    });
+  });
+
+  nameInp.addEventListener('keydown', e => {
+    if (!nameBox.classList.contains('open')) return;
+    const items = nameBox.querySelectorAll('.suggest-item');
+    if (e.key === 'ArrowDown') { e.preventDefault(); nameSuggestActive = Math.min(nameSuggestActive + 1, items.length - 1); highlightItems(items, nameSuggestActive); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); nameSuggestActive = Math.max(nameSuggestActive - 1, 0); highlightItems(items, nameSuggestActive); }
+    else if (e.key === 'Enter' && nameSuggestActive >= 0) { e.preventDefault(); items[nameSuggestActive].dispatchEvent(new MouseEvent('mousedown')); }
+    else if (e.key === 'Escape') nameBox.classList.remove('open');
+  });
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.input-wrap')) {
+      numBox.classList.remove('open');
+      nameBox.classList.remove('open');
+    }
+  });
+}
+
+function highlightItems(items, idx) {
+  items.forEach((it, i) => it.classList.toggle('active', i === idx));
+}
+
+function pickStudent(id) {
+  const s = S.students.find(st => st.id === id);
+  if (!s) return;
+  document.getElementById('inp-num').value = s.num;
+  document.getElementById('inp-name').value = s.name;
+  document.getElementById('inp-eye').value = s.eye;
+}
+
+// ===== STUDENTS =====
+function addStudent() {
+  const num = parseInt(document.getElementById('inp-num').value);
+  const name = document.getElementById('inp-name').value.trim();
+  const eye = document.getElementById('inp-eye').value;
+  if (!name || !num || num < 1) { alert('出席番号（1以上）と名前を入力してください。'); return; }
+  const existing = S.students.find(s => s.num === num);
+  if (existing) {
+    existing.name = name; existing.eye = eye;
+  } else {
+    S.students.push({ id: Date.now() + Math.random(), num, name, eye });
+    S.students.sort((a, b) => a.num - b.num);
+  }
+  clearForm();
+  renderStudentTable();
+  populateSepSelects();
+  updateLayoutInfo();
+  persist();
+}
+
+function clearForm() {
+  document.getElementById('inp-num').value = '';
+  document.getElementById('inp-name').value = '';
+  document.getElementById('inp-eye').value = 'A';
+  document.getElementById('sug-num').classList.remove('open');
+  document.getElementById('sug-name').classList.remove('open');
+}
+
+function removeStudent(id) {
+  if (!confirm('この生徒を削除しますか？')) return;
+  S.students = S.students.filter(s => s.id !== id);
+  S.seats = S.seats.map(s => s === id ? null : s);
+  S.separations = S.separations.filter(p => p[0] !== id && p[1] !== id);
+  renderStudentTable();
+  populateSepSelects();
+  renderSepList();
+  updateLayoutInfo();
+  persist();
+}
+
+function editStudent(id) {
+  const s = S.students.find(st => st.id === id);
+  if (!s) return;
+  document.getElementById('inp-num').value = s.num;
+  document.getElementById('inp-name').value = s.name;
+  document.getElementById('inp-eye').value = s.eye;
+  showPage('students', document.querySelectorAll('.nav-btn')[1]);
+  document.getElementById('inp-num').focus();
+}
+
+function renderStudentTable() {
+  const wrap = document.getElementById('student-table-wrap');
+  const count = document.getElementById('student-count');
+  count.textContent = S.students.length + '人';
+  if (!S.students.length) {
+    wrap.innerHTML = '<div class="empty-state"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><p>生徒が登録されていません。<br>上のフォームから追加してください。</p></div>';
+    return;
+  }
+  const counts = { A:0, B:0, C:0, D:0 };
+  S.students.forEach(s => counts[s.eye]++);
+  wrap.innerHTML = `
+    <div class="stat-row">
+      <div class="stat-card"><div class="stat-val">${S.students.length}</div><div class="stat-lbl">合計</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--eye-A-text)">${counts.A}</div><div class="stat-lbl">視力A</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--eye-C-text)">${counts.C}</div><div class="stat-lbl">視力C</div></div>
+      <div class="stat-card"><div class="stat-val" style="color:var(--eye-D-text)">${counts.D}</div><div class="stat-lbl">視力D</div></div>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>番号</th><th>名前</th><th>視力</th><th>席</th><th style="width:100px">操作</th></tr></thead>
+        <tbody>${S.students.map(s => {
+          const seatIdx = S.seats.indexOf(s.id);
+          const seatLabel = seatIdx >= 0 ? `${Math.floor(seatIdx/S.cols)+1}列${seatIdx%S.cols+1}番` : '未配置';
+          return `<tr>
+            <td style="font-weight:600">${s.num}</td>
+            <td>${s.name}</td>
+            <td><span class="badge badge-${s.eye}">視力${s.eye}</span></td>
+            <td style="color:var(--gray-500);font-size:12px">${seatLabel}</td>
+            <td>
+              <div class="flex gap-8">
+                <button class="btn btn-secondary btn-sm" onclick="editStudent(${s.id})">編集</button>
+                <button class="btn btn-danger btn-sm" onclick="removeStudent(${s.id})">削除</button>
+              </div>
+            </td>
+          </tr>`;
+        }).join('')}</tbody>
+      </table>
+    </div>`;
+}
+
+function bulkAdd() {
+  if (!confirm('サンプルデータ（20人）を登録します。既存の生徒と番号が重複する場合はスキップします。よろしいですか？')) return;
+  const data = [
+    [1,'田中 太郎','B'],[2,'鈴木 花子','A'],[3,'佐藤 健太','C'],[4,'山田 咲','A'],
+    [5,'中村 拓海','B'],[6,'小林 莉子','D'],[7,'加藤 翔','A'],[8,'吉田 美月','B'],
+    [9,'山本 蓮','A'],[10,'松本 結衣','C'],[11,'井上 大和','A'],[12,'木村 陽菜','B'],
+    [13,'林 悠太','D'],[14,'清水 凛','A'],[15,'山口 颯','B'],[16,'池田 愛','C'],
+    [17,'橋本 蒼','A'],[18,'阿部 紬','B'],[19,'石川 陸','A'],[20,'前田 桃','A']
+  ];
+  data.forEach(([num, name, eye]) => {
+    if (!S.students.find(s => s.num === num))
+      S.students.push({ id: Date.now() + num + Math.random(), num, name, eye });
+  });
+  S.students.sort((a, b) => a.num - b.num);
+  renderStudentTable();
+  populateSepSelects();
+  updateLayoutInfo();
+  persist();
+}
+
+// ===== SEPARATIONS =====
+function addSep() {
+  const a = parseFloat(document.getElementById('sep-a').value);
+  const b = parseFloat(document.getElementById('sep-b').value);
+  const d = parseInt(document.getElementById('sep-dist').value) || 3;
+  if (!a || !b) { alert('2人の生徒を選択してください。'); return; }
+  if (a === b) { alert('同じ生徒を選択することはできません。'); return; }
+  if (S.separations.find(p => (p[0]===a&&p[1]===b)||(p[0]===b&&p[1]===a))) { alert('このペアは既に設定されています。'); return; }
+  S.separations.push([a, b, d]);
+  renderSepList();
+  persist();
+  document.getElementById('sep-a').value = '';
+  document.getElementById('sep-b').value = '';
+}
+
+function removeSep(i) {
+  S.separations.splice(i, 1);
+  renderSepList();
+  persist();
+}
+
+function populateSepSelects() {
+  const opts = '<option value="">生徒を選択</option>' + S.students.map(s =>
+    `<option value="${s.id}">${s.num}. ${s.name}</option>`).join('');
+  document.getElementById('sep-a').innerHTML = opts;
+  document.getElementById('sep-b').innerHTML = opts;
+}
+
+function renderSepList() {
+  const wrap = document.getElementById('sep-list-wrap');
+  const count = document.getElementById('sep-count');
+  count.textContent = S.separations.length + '件';
+  if (!S.separations.length) {
+    wrap.innerHTML = '<div class="empty-state"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><p>離席ペアが設定されていません。</p></div>';
+    return;
+  }
+  wrap.innerHTML = '<div class="flex flex-wrap gap-8" style="padding:8px 0">' + S.separations.map((p, i) => {
+    const sa = S.students.find(s => s.id === p[0]);
+    const sb = S.students.find(s => s.id === p[1]);
+    if (!sa || !sb) return '';
+    return `<div class="sep-tag">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--danger)"><line x1="17" y1="8" x2="23" y2="14"/><line x1="23" y1="8" x2="17" y2="14"/></svg>
+      <strong>${sa.name}</strong> ↔ <strong>${sb.name}</strong>
+      <span style="color:var(--gray-400)">（最低${p[2]}席）</span>
+      <button onclick="removeSep(${i})" title="削除">×</button>
+    </div>`;
+  }).join('') + '</div>';
+}
+
+// ===== SEAT GRID =====
+function seatDist(i1, i2) {
+  const r1 = Math.floor(i1 / S.cols), c1 = i1 % S.cols;
+  const r2 = Math.floor(i2 / S.cols), c2 = i2 % S.cols;
+  return Math.abs(r1 - r2) + Math.abs(c1 - c2);
+}
+
+function getViolations() {
+  const v = new Set();
+  S.separations.forEach(([a, b, d]) => {
+    const ia = S.seats.indexOf(a), ib = S.seats.indexOf(b);
+    if (ia < 0 || ib < 0) return;
+    if (seatDist(ia, ib) < d) { v.add(ia); v.add(ib); }
+  });
+  return v;
+}
+
+function renderGrid() {
+  const grid = document.getElementById('seat-grid');
+  const alertBox = document.getElementById('violation-alerts');
+  const violations = getViolations();
+  alertBox.innerHTML = violations.size > 0
+    ? `<div class="alert alert-danger mb-8"><svg class="alert-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>離席条件を満たしていないペアがあります（赤枠の席）。</div>` : '';
+  grid.innerHTML = '';
+  for (let r = 0; r < S.rows; r++) {
+    const row = document.createElement('div');
+    row.className = 'seat-row';
+    const lbl = document.createElement('div');
+    lbl.className = 'seat-row-label';
+    lbl.textContent = (r + 1) + '列';
+    row.appendChild(lbl);
+    for (let c = 0; c < S.cols; c++) {
+      const idx = r * S.cols + c;
+      const sid = S.seats[idx];
+      const st = sid ? S.students.find(s => s.id === sid) : null;
+      const seat = document.createElement('div');
+      seat.className = 'seat' + (st ? ' occupied seat-eye-' + st.eye : ' empty') + (violations.has(idx) ? ' violation' : '');
+      if (st) {
+        seat.innerHTML = `
+          <div class="seat-num-label">${st.num}番</div>
+          <div class="seat-name-label">${st.name.split('　').join('').split(' ')[0] || st.name}</div>
+          <div class="seat-eye-label" style="background:var(--eye-${st.eye}-bg);color:var(--eye-${st.eye}-text)">視力${st.eye}</div>`;
+      } else {
+        seat.innerHTML = '<div class="seat-plus">＋</div>';
+      }
+      seat.addEventListener('click', () => openSeatModal(idx));
+      row.appendChild(seat);
+    }
+    grid.appendChild(row);
+  }
+}
+
+function openSeatModal(idx) {
+  selectedSeatIdx = idx;
+  const r = Math.floor(idx / S.cols) + 1, c = idx % S.cols + 1;
+  document.getElementById('modal-title').textContent = `${r}列 ${c}番目の席`;
+  const curId = S.seats[idx];
+  const occupied = new Set(S.seats.filter((s, i) => s !== null && i !== idx));
+  const available = S.students.filter(s => !occupied.has(s.id));
+  const sel = document.getElementById('modal-select');
+  sel.innerHTML = '<option value="">（空席にする）</option>' + available.map(s =>
+    `<option value="${s.id}"${s.id === curId ? ' selected' : ''}>${s.num}. ${s.name}（視力${s.eye}）</option>`
+  ).join('');
+  // 現在の生徒がavailableにない場合も表示
+  if (curId && !available.find(s => s.id === curId)) {
+    const st = S.students.find(s => s.id === curId);
+    if (st) sel.innerHTML = `<option value="${st.id}" selected>${st.num}. ${st.name}（視力${st.eye}）</option>` + sel.innerHTML;
+  }
+  document.getElementById('seat-modal').classList.add('open');
+}
+
+function assignSeat() {
+  const val = document.getElementById('modal-select').value;
+  const newId = val ? parseFloat(val) : null;
+  if (newId) {
+    const oldIdx = S.seats.indexOf(newId);
+    if (oldIdx >= 0 && oldIdx !== selectedSeatIdx) {
+      S.seats[oldIdx] = S.seats[selectedSeatIdx];
+    }
+  }
+  S.seats[selectedSeatIdx] = newId;
+  closeModal();
+  persist();
+  renderGrid();
+}
+
+function closeModal() { document.getElementById('seat-modal').classList.remove('open'); }
+function onModalBgClick(e) { if (e.target === document.getElementById('seat-modal')) closeModal(); }
+function clearAllSeats() { if (confirm('全員の席を空にしますか？')) { S.seats = Array(S.rows * S.cols).fill(null); persist(); renderGrid(); } }
+
+// ===== AUTO ARRANGE =====
+function autoArrange() {
+  const useEye = document.getElementById('opt-eye').value === '1';
+  const useSep = document.getElementById('opt-sep').value === '1';
+  const trials = parseInt(document.getElementById('opt-trials').value) || 500;
+  const modeAll = document.getElementById('opt-mode').value === 'all';
+  const res = document.getElementById('auto-result');
+  const n = S.students.length, total = S.rows * S.cols;
+  if (!n) { res.innerHTML = '<div class="alert alert-warning"><div>生徒が登録されていません。先に生徒管理ページで生徒を追加してください。</div></div>'; return; }
+  if (n > total) { res.innerHTML = `<div class="alert alert-danger"><div>生徒数（${n}人）が席数（${total}席）を超えています。教室の列数・行数を増やしてください。</div></div>`; return; }
+
+  // 配置対象の決定
+  let targetStudents = [...S.students];
+  let fixedSeats = Array(total).fill(null); // 固定される席
+  if (!modeAll) {
+    const assigned = new Set(S.seats.filter(Boolean));
+    targetStudents = S.students.filter(s => !assigned.has(s.id));
+    fixedSeats = [...S.seats];
+  } else {
+    S.seats = Array(total).fill(null);
+  }
+
+  const needFront = targetStudents.filter(s => s.eye === 'C' || s.eye === 'D').map(s => s.id);
+  const frontRows = Math.ceil(S.rows / 3);
+  const emptyIndices = fixedSeats.map((v, i) => v === null ? i : -1).filter(i => i >= 0);
+  const nt = targetStudents.length;
+  if (nt > emptyIndices.length) { res.innerHTML = `<div class="alert alert-danger"><div>未配置の生徒数（${nt}人）が空席数（${emptyIndices.length}席）を超えています。</div></div>`; return; }
+
+  let bestSeats = null, bestScore = -Infinity;
+  for (let t = 0; t < trials; t++) {
+    const perm = [...emptyIndices];
+    for (let i = perm.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [perm[i], perm[j]] = [perm[j], perm[i]]; }
+    const seats = [...fixedSeats];
+    targetStudents.forEach((s, idx) => { if (idx < perm.length) seats[perm[idx]] = s.id; });
+    let score = 0;
+    if (useEye) {
+      needFront.forEach(id => { const pos = seats.indexOf(id); if (pos >= 0) score -= Math.floor(pos / S.cols) * 15; });
+      targetStudents.filter(s => s.eye === 'A').forEach(s => { const pos = seats.indexOf(s.id); if (pos >= 0) score += Math.floor(pos / S.cols) * 2; });
+    }
+    if (useSep) {
+      S.separations.forEach(([a, b, d]) => {
+        const ia = seats.indexOf(a), ib = seats.indexOf(b);
+        if (ia < 0 || ib < 0) return;
+        const dist = seatDist(ia, ib);
+        score += dist < d ? -(d - dist) * 30 : dist * 3;
+      });
+    }
+    score += Math.random() * 0.5;
+    if (score > bestScore) { bestScore = score; bestSeats = [...seats]; }
+  }
+
+  S.seats = bestSeats;
+  persist();
+
+  // 結果評価
+  let sepVio = 0;
+  S.separations.forEach(([a, b, d]) => {
+    const ia = bestSeats.indexOf(a), ib = bestSeats.indexOf(b);
+    if (ia >= 0 && ib >= 0 && seatDist(ia, ib) < d) sepVio++;
+  });
+  const eyeMiss = useEye ? needFront.filter(id => { const p = bestSeats.indexOf(id); return p >= 0 && Math.floor(p / S.cols) >= frontRows; }).length : 0;
+
+  let html = '<div class="card">';
+  html += '<div class="card-title" style="margin-bottom:12px">配置結果</div>';
+  html += `<div class="alert alert-success"><svg class="alert-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>自動配置が完了しました（${trials}回試行）。</div>`;
+  if (useSep) {
+    html += sepVio === 0
+      ? `<div class="alert alert-success"><svg class="alert-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>すべての離席条件を満たしています。</div>`
+      : `<div class="alert alert-warning"><svg class="alert-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>離席条件 ${sepVio} 件を満たせませんでした。席数が少ないか、条件が多すぎる可能性があります。</div>`;
+  }
+  if (useEye) {
+    html += eyeMiss === 0
+      ? `<div class="alert alert-success"><svg class="alert-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>視力C/Dの生徒は全員、前列（${frontRows}列以内）に配置されました。</div>`
+      : `<div class="alert alert-warning"><svg class="alert-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>視力C/Dの生徒 ${eyeMiss}人を前列に配置できませんでした。前列の席数を確認してください。</div>`;
+  }
+  html += `<button class="btn btn-primary btn-lg btn-full mt-12" onclick="showPage('seat', document.querySelectorAll('.nav-btn')[0])">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    座席表を確認する
+  </button>`;
+  html += '</div>';
+  res.innerHTML = html;
+}
+
+// ===== INIT =====
+restore();
+document.getElementById('cfg-rows').value = S.rows;
+document.getElementById('cfg-cols').value = S.cols;
+updateLayoutInfo();
+setupAutocomplete();
+renderGrid();
+</script>
+</body>
+</html>
